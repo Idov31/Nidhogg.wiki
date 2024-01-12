@@ -6,7 +6,7 @@ This wiki created to document and help people to use Nidhogg properly, explain e
 
 ## Nidhogg in a nutshell
 
-Nidhogg is multi functional rootkit that contains 23 different features - while each feature provides different capability to hide and protect your agent, tamper with security products and give powerful complementary persistence for your existing frameworks.
+Nidhogg is multi functional rootkit that contains 24 different features - while each feature provides different capability to hide and protect your agent, tamper with security products and give powerful complementary persistence for your existing frameworks.
 
 ## Architecture
 
