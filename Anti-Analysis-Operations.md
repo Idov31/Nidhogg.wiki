@@ -34,6 +34,8 @@ Depending on the enable parameter, the function either copies the value of `this
 
 Finally, if the `etwThreatIntLock` was acquired earlier, the function releases it and returns the status of the last operation.
 
+## 
+
 # Querying Kernel Callbacks
 
 Querying kernel callbacks of other drivers including object callbacks, process and thread creation routines, image loading routines, and registry callbacks.
@@ -76,3 +78,47 @@ If `ReplacerFunction` and `ReplacedFunction` are both non-zero, the function ite
 If `ReplacerFunction` and `ReplacedFunction` are both zero, the function instead populates the Callbacks structure with the list of callbacks and their associated driver names.
 
 Finally, the function releases the lock on `CmpCallbackListLock` and returns the status of the operation.
+
+##
+
+# Removing And Restoring Callbacks
+
+Removing by replacing the callback on the target driver with a dummy callback or restoring a callback to the original for the types mentioned above.
+
+## Function Signature
+
+```cpp
+NTSTATUS AntiAnalysis::RestoreCallback(KernelCallback* Callback)
+
+Callback [KernelCallback*] -- Callback to restore.
+
+NTSTATUS AntiAnalysis::RemoveCallback(KernelCallback* Callback)
+
+Callback [KernelCallback*] -- Callback to remove.
+```
+
+## Usage Example
+
+```sh
+# Remove callback
+NidhoggClient.exe callbacks remove <ADDR>
+
+# Restore callback
+NidhoggClient.exe callbacks restore <ADDR>
+```
+
+## How It Works
+
+### Removing Callback
+
+The function begins by checking the type of the callback. Depending on the type of the callback, the function then removes the callback in the appropriate manner. If the callback is of type `ObProcessType` or `ObThreadType`, it is removed from the object callback list. If the callback is of type `PsCreateProcessType`, `PsCreateProcessTypeEx`, `PsCreateThreadType`, `PsCreateThreadTypeNonSystemThread`, or `PsImageLoadType`, it is removed from the process or thread creation routines list. If the callback is of type `CmRegistryType`, it is removed from the registry callbacks list.
+
+If the callback is successfully removed, it is then added to the list of disabled callbacks.
+
+Finally, the function returns the status of the operation.
+
+### Restoring Callback
+
+The function begins by getting the disabled callback. If the callback is not found, the function returns the status of the operation.
+
+Depending on the type of the callback, the function then restores the callback in the appropriate manner. If the callback is of type `ObProcessType` or `ObThreadType`, it is restored in the object callback list. If the callback is of type `PsCreateProcessType`, `PsCreateProcessTypeEx`, `PsCreateThreadType`, or `PsCreateThreadTypeNonSystemThread`, it is restored in the process or thread creation routines list. If the callback is of type `CmRegistryType`, it is restored in the registry callbacks list.
