@@ -190,3 +190,41 @@ If the thread is successfully created, the function closes the thread handle.
 If the DLL injection fails at any point, the function frees the allocated memory, closes any opened handles, and dereferences the target process.
 
 Finally, the function returns the status of the operation.
+
+***
+
+# Driver Hiding
+
+Hiding the driver by removing it from the PsLoadedModuleList.
+
+## Function Signature
+
+```cpp
+NTSTATUS MemoryUtils::HideDriver(HiddenDriverInformation* DriverInformation)
+
+DriverInformation [HiddenDriverInformation*] -- Pointer to a HiddenDriverInformation structure that contains the driver's information.
+```
+
+## Usage Example
+
+```sh
+# Hide a driver
+NidhoggClient.exe hide <PATH>
+
+# Unhide a driver
+NidhoggClient.exe unhide <PATH>
+```
+
+## How It Works
+
+The function begins by acquiring an exclusive lock on the `PsLoadedModuleResource` to prevent other threads from modifying it while it is being read.
+
+Next, it iterates over the `PsLoadedModuleList` which contains all the loaded modules in the system. For each module in the list, it checks if the module name matches the driver name to be hidden.
+
+If a match is found, it copies the original entry to a `HiddenDriverItem` structure to make sure it can be restored again. It then adds the `HiddenDriverItem` to the list of hidden drivers.
+
+The function then removes the module from the `PsLoadedModuleList` and sets the status to STATUS_SUCCESS.
+
+If the driver is not found in the `PsLoadedModuleList` or if adding the `HiddenDriverItem` to the list of hidden drivers fails, the function sets the status to `STATUS_NOT_FOUND` or `STATUS_ABANDONED` respectively.
+
+Finally, the function releases the lock on the PsLoadedModuleResource and returns the status of the operation.
