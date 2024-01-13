@@ -98,3 +98,55 @@ If the thread is successfully created, the function closes the thread handle.
 If the shellcode injection fails at any point, the function frees the allocated memory and closes any opened handles.
 
 Finally, the function dereferences the target process and returns the status of the operation.
+
+***
+
+# DLL Injection
+
+Injecting a DLL to usermode process via either APC or remote thread.
+
+## Function Signature
+
+```cpp
+NTSTATUS MemoryUtils::InjectDllAPC(DllInformation* DllInfo)
+
+NTSTATUS MemoryUtils::InjectDllThread(DllInformation* DllInfo)
+
+DllInfo [DllInformation*] -- Pointer to a DllInformation structure that contains all the information regarding the injected DLL.
+```
+
+## Usage Example
+
+```sh
+# Inject DLL with remote thread
+NidhoggClient.exe dllinject thread <PID> <PATH>
+
+$ Inject DLL with APC
+NidhoggClient.exe dllinject apc <PID> <PATH>
+```
+
+## How It Works
+
+### APC Injection
+
+The APC injection works like the shellcode APC injection just with a template shellcode that loads then DLL into the process.
+
+### Thread Injection
+
+The function begins by looking up the target process using the process ID from the `DllInfo` structure.
+
+Next, it attaches to the target process and retrieves the base address of `kernel32.dll` within the process.
+
+If the base address is successfully retrieved, the function gets the address of the `LoadLibraryA` function within `kernel32.dll`.
+
+The function then opens the target process and allocates memory for the DLL path.
+
+If the memory is successfully allocated, the function writes the DLL path to the allocated memory in the target process.
+
+The function then changes the previous mode to `KernelMode` and creates a new thread in the target process using `NtCreateThreadEx`, after the function is executed the previous mode is returned to the original value. The start routine of the new thread is the address of the `LoadLibraryA` function, and the parameter is the address of the DLL path in the target process.
+
+If the thread is successfully created, the function closes the thread handle.
+
+If the DLL injection fails at any point, the function frees the allocated memory, closes any opened handles, and dereferences the target process.
+
+Finally, the function returns the status of the operation.
