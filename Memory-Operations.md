@@ -223,8 +223,48 @@ Next, it iterates over the `PsLoadedModuleList` which contains all the loaded mo
 
 If a match is found, it copies the original entry to a `HiddenDriverItem` structure to make sure it can be restored again. It then adds the `HiddenDriverItem` to the list of hidden drivers.
 
-The function then removes the module from the `PsLoadedModuleList` and sets the status to STATUS_SUCCESS.
+The function then removes the module from the `PsLoadedModuleList` and sets the status to `STATUS_SUCCESS`.
 
 If the driver is not found in the `PsLoadedModuleList` or if adding the `HiddenDriverItem` to the list of hidden drivers fails, the function sets the status to `STATUS_NOT_FOUND` or `STATUS_ABANDONED` respectively.
 
-Finally, the function releases the lock on the PsLoadedModuleResource and returns the status of the operation.
+Finally, the function releases the lock on the `PsLoadedModuleResource` and returns the status of the operation.
+
+***
+
+# Credential Dumping
+
+Dumping credentials by memory scanning Lsasrv and extracting the 3DES key and encrypted credentials (password hash, username and domain). The credentials are saved in a cache and retrieved right after the dump.
+
+## Function Signature
+
+```cpp
+NTSTATUS MemoryUtils::DumpCredentials(ULONG* AllocationSize)
+
+AllocationSize [ULONG*] -- Pointer to a ULONG that will hold the size to allocate for the credentials buffer.
+```
+
+## Usage Example
+
+```sh
+NidhoggClient.exe dump_creds
+```
+
+## How It Works
+
+The function begins by checking if the last index of the `lsass` credentials is not zero, if so it returns `STATUS_ABANDONED`.
+
+Next, it finds the process ID of `lsass.exe` and looks up the process by the process ID.
+
+The function then attaches the current thread to the address space of the `lsass` process.
+
+It locates the base address of the `lsasrv.dll` module and the address of the `LsaIAuditSamEvent` function within the module.
+
+The function then finds the location of the `LsaEnumerateLogonSession` and `LsaInitializeProtectedMemory` functions, and the start of the `LsaEnumerateLogonSession` function.
+
+It retrieves the `3DES` key used by `lsass` for encrypting credentials.
+
+The function then finds the address of the `LogonSessionList` and counts the number of credentials in the list.
+
+It allocates memory for the credentials and then iterates over the list of credentials, copying the username, domain, and encrypted hash for each credential.
+
+Finally, the function detaches from the `lsass` process and returns the status of the operation. If the operation was successful, it also sets the count and last index of the `lsass` credentials and the allocation size for the credentials buffer.
