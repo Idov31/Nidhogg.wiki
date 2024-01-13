@@ -33,3 +33,46 @@ If the `etwThreatIntLock` was found, the function acquires an exclusive lock on 
 Depending on the enable parameter, the function either copies the value of `this->PrevEtwTiValue` to `enableProviderInfo->IsEnabled` and then sets `this->PrevEtwTiValue` to 0 (if enable is true), or reads the value of `enableProviderInfo->IsEnabled` into `this->PrevEtwTiValue` and then sets `enableProviderInfo->IsEnabled` to 0 (if enable is false).
 
 Finally, if the `etwThreatIntLock` was acquired earlier, the function releases it and returns the status of the last operation.
+
+# Querying Kernel Callbacks
+
+Querying kernel callbacks of other drivers including object callbacks, process and thread creation routines, image loading routines, and registry callbacks.
+
+## Function Signature
+
+```cpp
+NTSTATUS AntiAnalysis::ListRegistryCallbacks(CmCallbacksList* Callbacks, ULONG64 ReplacerFunction, ULONG64 ReplacedFunction)
+
+Callbacks	 [CallbacksList*] -- A pointer to a CmCallbacksList structure that will hold the list of registry callbacks.
+ReplacerFunction [ULONG64]        -- If not null, the address of the function to replace.
+ReplacedFunction [ULONG64]	  -- If not null, the address of the function to be replaced.
+```
+
+## Usage Example
+
+```sh
+# List object callbacks
+NidhoggClient.exe callbacks query ObThreadType
+NidhoggClient.exe callbacks query ObProcessType
+
+# List process / image load routines
+NidhoggClient.exe callbacks query PsProcessType
+NidhoggClient.exe callbacks query PsImageLoadType
+
+# List registry callbacks
+NidhoggClient.exe callbacks query CmRegistryType
+```
+
+## How It Works
+
+The function begins by locating the `CmpRegisterCallbackInternal` and `CmpInsertCallbackInListByAltitude` functions in memory using byte pattern matching. If either function cannot be found, the function returns `STATUS_NOT_FOUND`.
+
+Next, the function locates the `CallbackListHead` and `CmpCallBackCount` in memory, again using byte pattern matching. If either cannot be found, the function returns `STATUS_NOT_FOUND`.
+
+The function then acquires an exclusive lock on the `CmpCallbackListLock`.
+
+If `ReplacerFunction` and `ReplacedFunction` are both non-zero, the function iterates over the list of callbacks. If it finds a callback whose function matches `ReplacedFunction`, it replaces that callback's function with `ReplacerFunction`.
+
+If `ReplacerFunction` and `ReplacedFunction` are both zero, the function instead populates the Callbacks structure with the list of callbacks and their associated driver names.
+
+Finally, the function releases the lock on `CmpCallbackListLock` and returns the status of the operation.
