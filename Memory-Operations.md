@@ -39,6 +39,46 @@ If any of the steps fail, the function returns an error status. Otherwise, it re
 
 ***
 
+# Module Hiding
+
+Hide usermode module from PEB of a process and from the VAD tree.
+
+## Function Signature
+
+```cpp
+NTSTATUS MemoryUtils::HideModule(HiddenModuleInformation* ModuleInformation)
+
+ModuleInformation [HiddenModuleInformation*] -- Pointer to a HiddenModuleInformation structure that contains the process ID and the name of the module to be hidden.
+```
+
+## Usage Example
+
+```sh
+NidhoggClient.exe module hide <PID> <PATH>
+```
+
+## How It Works
+
+The function begins by allocating memory for the module name and copying the module name from the `ModuleInformation` structure.
+
+Next, it looks up the target process using the process ID from the `ModuleInformation` structure.
+
+The function then attaches to the target process and retrieves the `PEB` of the target process.
+
+If the `PEB` is not found, the function detaches from the target process, dereferences the target process, and returns `STATUS_ABANDONED`.
+
+The function then waits for the loader data in the `PEB` to be available. If the loader data is not available after 10 attempts, the function detaches from the target process, dereferences the target process, and returns `STATUS_ABANDONED_WAIT_0`.
+
+The function then iterates over the `InLoadOrderModuleList` in the loader data. For each module in the list, it checks if the module name matches the module name to be hidden. If a match is found, it removes the module from the `InLoadOrderModuleList`, `InInitializationOrderLinks`, `InMemoryOrderLinks`, and `HashLinks`, and sets the status to `STATUS_SUCCESS`.
+
+The function then detaches from the target process.
+
+If the module was successfully found and removed, the function hides the module in the `VAD` tree of the target process.
+
+Finally, the function dereferences the target process and returns the status of the operation.
+
+***
+
 # Shellcode Injection
 
 Injecting a shellcode to usermode process via either APC or remote thread.
