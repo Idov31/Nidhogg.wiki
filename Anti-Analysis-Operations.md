@@ -34,7 +34,7 @@ Depending on the enable parameter, the function either copies the value of `this
 
 Finally, if the `etwThreatIntLock` was acquired earlier, the function releases it and returns the status of the last operation.
 
-## 
+***
 
 # Querying Kernel Callbacks
 
@@ -79,7 +79,7 @@ If `ReplacerFunction` and `ReplacedFunction` are both zero, the function instead
 
 Finally, the function releases the lock on `CmpCallbackListLock` and returns the status of the operation.
 
-##
+***
 
 # Removing And Restoring Callbacks
 
