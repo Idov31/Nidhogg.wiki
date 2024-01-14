@@ -88,6 +88,9 @@ Injecting a shellcode to usermode process via either APC or remote thread.
 ```cpp
 NTSTATUS MemoryUtils::InjectShellcodeAPC(ShellcodeInformation* ShellcodeInfo)
 
+ShellcodeInfo [ShellcodeInformation*] -- Pointer to a ShellcodeInformation structure that contains all the information regarding the injected shellcode.
+```
+```cpp
 NTSTATUS MemoryUtils::InjectShellcodeThread(ShellcodeInformation* ShellcodeInfo)
 
 ShellcodeInfo [ShellcodeInformation*] -- Pointer to a ShellcodeInformation structure that contains all the information regarding the injected shellcode.
@@ -150,6 +153,9 @@ Injecting a DLL to usermode process via either APC or remote thread.
 ```cpp
 NTSTATUS MemoryUtils::InjectDllAPC(DllInformation* DllInfo)
 
+DllInfo [DllInformation*] -- Pointer to a DllInformation structure that contains all the information regarding the injected DLL.
+```
+```cpp
 NTSTATUS MemoryUtils::InjectDllThread(DllInformation* DllInfo)
 
 DllInfo [DllInformation*] -- Pointer to a DllInformation structure that contains all the information regarding the injected DLL.
