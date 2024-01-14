@@ -181,3 +181,49 @@ The function then checks if the thread ID is in the list of protected threads. I
 * `THREAD_SUSPEND_RESUME`: The ability to suspend and resume the thread.
 * `THREAD_SET_CONTEXT`: The ability to set the context of the thread.
 Finally, it returns `OB_PREOP_SUCCESS`.
+
+***
+
+# Thread Hiding
+
+Hiding a thread by removing it from the thread list entry. Upon Nidhogg unloading, the thread is restored to the original process or `explorer` if the original process died to avoid BSODs.
+
+## Function Signature
+
+```cpp
+NTSTATUS ProcessUtils::HideThread(ULONG tid)
+
+tid [ULONG] -- TID to hide.
+```
+
+## Usage Example
+
+```sh
+# Hide thread
+NidhoggClient.exe thread hide <TID>
+
+# Unhide thread
+NidhoggClient.exe thread unhide <TID>
+```
+
+## How It Works
+
+The function begins by getting the offsets of the `ThreadListEntry` and `ThreadLock` in the `ETHREAD` structure. If either of these operations fail, it returns `STATUS_UNSUCCESSFUL`.
+
+Next, it looks up the thread by the provided `TID`. If this operation fails, it returns the status of the operation.
+
+The function then gets the owning process of the thread. If the owning process is `NULL`, it dereferences the thread object and returns `STATUS_NOT_FOUND`.
+
+It gets the `PID` of the owning process. If the `PID` is 0, it dereferences the thread object and returns `STATUS_NOT_FOUND`.
+
+The function then gets the list entry of the thread in the thread list and the lock of the thread list.
+
+It acquires the thread list lock to avoid accessing problems.
+
+The function then tries to remove the thread from the thread list. If this operation fails, it sets the status to `STATUS_UNSUCCESSFUL`.
+
+It releases the thread list lock and dereferences the thread object.
+
+If the status of the operation is successful, it adds the thread to the list of hidden threads.
+
+Finally, it returns the status of the operation. If the operation was successful, it means that the thread was successfully hidden. If the status is `STATUS_UNSUCCESSFUL`, it means that the thread was not hidden.
