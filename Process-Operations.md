@@ -77,3 +77,33 @@ The function then adds the process to the list of hidden processes. If this oper
 The function then removes the process from the process list, releases the process list lock, and dereferences the process object.
 
 Finally, it returns the status of the operation. If the operation was successful, it means that the process was successfully hidden. If the status is `STATUS_UNSUCCESSFUL`, it means that the process was not hidden.
+
+***
+
+# Process Elevation
+
+Elevating process by changing the token to SYSTEM token.
+
+## Function Signature
+
+```cpp
+NTSTATUS ProcessUtils::ElevateProcess(ULONG pid)
+
+pid [ULONG] -- PID to elevate.
+```
+
+## Usage Example
+
+```sh
+NidhoggClient.exe process elevate<PID>
+```
+
+## How It Works
+
+The function begins by looking up the target process using the provided `PID` and the `SYSTEM` process. It also gets the offset of the token in the `EPROCESS` structure.
+
+If either of these operations fail, it returns the status of the operation.
+
+The function then replaces the token of the target process with the token of the `SYSTEM` process. This effectively gives the target process the same privileges as the `SYSTEM` process.
+
+Finally, it dereferences the `SYSTEM` process and the target process and returns the status of the operation. If the operation was successful, it means that the process was successfully elevated. If the status is not `STATUS_SUCCESS`, it means that the process was not elevated.
