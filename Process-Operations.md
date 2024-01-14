@@ -37,3 +37,43 @@ It checks if the process ID is in the list of protected processes. If it is, it 
 * `PROCESS_DUP_HANDLE`: The ability to duplicate the process's handles.
 * `PROCESS_TERMINATE`: The ability to terminate the process.
 Finally, it returns `OB_PREOP_SUCCESS`.
+
+***
+
+# Process Hiding
+
+Hiding processes by removing the entry from from the process links list. This operation is not PatchGuard safe.
+
+## Function Signature
+
+```cpp
+NTSTATUS ProcessUtils::HideProcess(ULONG pid)
+
+pid [ULONG] -- PID to hide.
+```
+
+## Usage Example
+
+```sh
+# Hiding process
+NidhoggClient.exe process hide <PID>
+
+# Unhiding process
+NidhoggClient.exe process unhide <PID>
+```
+
+## How It Works
+
+The function begins by getting the offsets of the `ActiveProcessLinks` and `ProcessLock` in the `EPROCESS` structure. If either of these operations fail, it returns `STATUS_UNSUCCESSFUL`.
+
+Next, it looks up the process by the provided `PID`. If this operation fails, it returns the status of the operation.
+
+The function then gets the list entry of the process in the process list and the lock of the process list.
+
+It acquires the process list lock to avoid accessing problems.
+
+The function then adds the process to the list of hidden processes. If this operation fails, it releases the process list lock, dereferences the process object, and returns `STATUS_UNSUCCESSFUL`.
+
+The function then removes the process from the process list, releases the process list lock, and dereferences the process object.
+
+Finally, it returns the status of the operation. If the operation was successful, it means that the process was successfully hidden. If the status is `STATUS_UNSUCCESSFUL`, it means that the process was not hidden.
