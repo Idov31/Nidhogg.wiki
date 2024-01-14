@@ -91,7 +91,8 @@ Removing by replacing the callback on the target driver with a dummy callback or
 NTSTATUS AntiAnalysis::RestoreCallback(KernelCallback* Callback)
 
 Callback [KernelCallback*] -- Callback to restore.
-
+```
+```cpp
 NTSTATUS AntiAnalysis::RemoveCallback(KernelCallback* Callback)
 
 Callback [KernelCallback*] -- Callback to remove.
