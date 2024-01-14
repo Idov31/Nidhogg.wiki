@@ -139,3 +139,45 @@ The function then gets the process signature by adding the signature level offse
 It sets the `SignatureLevel`, `Type`, and `Signer` of the process signature to the new signature level, signer type, and signature signer, respectively.
 
 Finally, it dereferences the process and returns the status of the operation. If the operation was successful, it means that the process signature was successfully set. If the status is not `STATUS_SUCCESS`, it means that the process signature was not set.
+
+***
+
+# Thread Protection
+
+Protecting threads from killing using `PsThreadType` obcallback that runs every time a handle to a process is requested. This feature is not enabled when the driver is loaded reflectively.
+
+## Function Signature
+
+```cpp
+OB_PREOP_CALLBACK_STATUS OnPreOpenThread(PVOID RegistrationContext, POB_PRE_OPERATION_INFORMATION Info)
+
+RegistrationContext [PVOID]			    -- Unused.
+Info		    [POB_PRE_OPERATION_INFORMATION] -- Contains important information such as thread name, handle to the thread, thread type, etc.
+```
+
+## Usage Example
+
+```sh
+# Protect thread
+NidhoggClient.exe thread add <TID>
+
+# Unprotect thread
+NidhoggClient.exe thread remove <TID>
+```
+
+## How It Works
+
+The function begins by checking if the operation is a kernel handle operation. If it is, it returns `OB_PREOP_SUCCESS`.
+
+Next, it checks if there are any protected threads. If there are none, it returns `OB_PREOP_SUCCESS`.
+
+The function then gets the thread ID and the owner process ID of the thread object in the `Info` structure. It also gets the caller process ID.
+
+It checks if the caller process is the owner of the thread or the `SYSTEM` process. If it is, it returns `OB_PREOP_SUCCESS`.
+
+The function then checks if the thread ID is in the list of protected threads. If it is, it removes the following permissions from the thread:
+
+* `THREAD_TERMINATE`: The ability to terminate the thread.
+* `THREAD_SUSPEND_RESUME`: The ability to suspend and resume the thread.
+* `THREAD_SET_CONTEXT`: The ability to set the context of the thread.
+Finally, it returns `OB_PREOP_SUCCESS`.
