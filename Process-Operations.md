@@ -107,3 +107,35 @@ If either of these operations fail, it returns the status of the operation.
 The function then replaces the token of the target process with the token of the `SYSTEM` process. This effectively gives the target process the same privileges as the `SYSTEM` process.
 
 Finally, it dereferences the `SYSTEM` process and the target process and returns the status of the operation. If the operation was successful, it means that the process was successfully elevated. If the status is not `STATUS_SUCCESS`, it means that the process was not elevated.
+
+***
+
+# Process Signature Modification
+
+Modifying the process signature to give or strip any kind of PP (Protected Process) or PPL (Protected Process Light).
+
+## Function Signature
+
+```cpp
+NTSTATUS ProcessUtils::SetProcessSignature(ProcessSignature* ProcessSignature)
+
+ProcessSignature [ProcessSignature*] -- Contains the process PID, signer type and signature signer.
+```
+
+## Usage Example
+
+```sh
+NidhoggClient.exe process signature <PID> <SIGNER TYPE> <SIGNATURE SIGNER>
+```
+
+## How It Works
+
+The function begins by looking up the process using the `PID` from the `ProcessSignature` structure. If this operation fails, it returns the status of the operation.
+
+Next, it calculates the new signature level by shifting the signer type left by 4 bits and ORing it with the signature signer.
+
+The function then gets the process signature by adding the signature level offset to the process.
+
+It sets the `SignatureLevel`, `Type`, and `Signer` of the process signature to the new signature level, signer type, and signature signer, respectively.
+
+Finally, it dereferences the process and returns the status of the operation. If the operation was successful, it means that the process signature was successfully set. If the status is not `STATUS_SUCCESS`, it means that the process signature was not set.
