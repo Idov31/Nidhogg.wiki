@@ -215,10 +215,10 @@ DriverInformation [HiddenDriverInformation*] -- Pointer to a HiddenDriverInforma
 
 ```sh
 # Hide a driver
-NidhoggClient.exe hide <PATH>
+NidhoggClient.exe driver hide <PATH>
 
 # Unhide a driver
-NidhoggClient.exe unhide <PATH>
+NidhoggClient.exe driver unhide <PATH>
 ```
 
 ## How It Works
