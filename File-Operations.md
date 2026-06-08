@@ -15,10 +15,16 @@ Irp	     [PIRP]	      -- Pointer to an IRP.
 
 ```sh
 # Protecting a file
-NidhoggClient.exe file add <PATH>
+NidhoggClient.exe file "add <PATH>"
 
 # Unprotecting a file
-NidhoggClient.exe file remove <PATH>
+NidhoggClient.exe file "remove <PATH>"
+
+# List protected files
+NidhoggClient.exe file "list protected"
+
+# Clear protected files
+NidhoggClient.exe file "clear protected"
 ```
 
 ## How It Works

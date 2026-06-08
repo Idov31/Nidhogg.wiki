@@ -16,10 +16,16 @@ Context	     [PVOID]	      -- Irp context.
 
 ```sh
 # Hide port
-NidhoggClient.exe port hide <port number> <tcp/udp> <local/remote>
+NidhoggClient.exe network "hide <port number> <tcp/udp> <local/remote>"
 
 # Unhide port
-NidhoggClient.exe port unhide <port number> <tcp/udp> <local/remote>
+NidhoggClient.exe network "unhide <port number> <tcp/udp> <local/remote>"
+
+# List hidden ports
+NidhoggClient.exe network "list <tcp/udp>"
+
+# Clear hidden ports
+NidhoggClient.exe network "clear <all/tcp/udp>"
 ```
 
 ## How It Works

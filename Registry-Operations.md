@@ -19,17 +19,17 @@ info [REG_DELETE_VALUE_KEY_INFORMATION*] -- Contains important information such 
 
 ```sh
 # Protecting a registry key
-NidhoggClient.exe reg add <PATH>
+NidhoggClient.exe registry "add <PATH>"
 
 # Unprotecting registry key
-NidhoggClient.exe reg remove <PATH>
+NidhoggClient.exe registry "remove <PATH>"
 ```
 ```sh
 # Protecting a registry value
-NidhoggClient.exe reg add <PATH> <VALUE NAME>
+NidhoggClient.exe registry "add <PATH> <VALUE NAME>"
 
 # Unprotecting registry value
-NidhoggClient.exe reg remove <PATH> <VALUE NAME>
+NidhoggClient.exe registry "remove <PATH> <VALUE NAME>"
 ```
 
 ## How It Works
@@ -80,10 +80,10 @@ info [REG_SET_VALUE_KEY_INFORMATION*] -- Contains important information such as 
 
 ```sh
 # Protecting a registry value
-NidhoggClient.exe reg add <PATH> <VALUE NAME>
+NidhoggClient.exe registry "add <PATH> <VALUE NAME>"
 
 # Unprotecting registry value
-NidhoggClient.exe reg remove <PATH> <VALUE NAME>
+NidhoggClient.exe registry "remove <PATH> <VALUE NAME>"
 ```
 
 ## How It Works
@@ -123,18 +123,33 @@ info [REG_POST_OPERATION_INFORMATION*] -- Contains important information such as
 ## Usage Example
 
 ```sh
-# Protecting a registry key
-NidhoggClient.exe reg hide <PATH>
+# Hiding a registry key
+NidhoggClient.exe registry "hide <PATH>"
 
-# Unprotecting registry key
-NidhoggClient.exe reg unhide <PATH>
+# Unhiding registry key
+NidhoggClient.exe registry "unhide <PATH>"
 ```
 ```sh
-# Protecting a registry value
-NidhoggClient.exe reg hide <PATH> <VALUE NAME>
+# Hiding a registry value
+NidhoggClient.exe registry "hide <PATH> <VALUE NAME>"
 
-# Unprotecting registry value
-NidhoggClient.exe reg unhide <PATH> <VALUE NAME>
+# Unhiding registry value
+NidhoggClient.exe registry "unhide <PATH> <VALUE NAME>"
+```
+
+```sh
+# List registry items
+NidhoggClient.exe registry "list protected keys"
+NidhoggClient.exe registry "list protected values"
+NidhoggClient.exe registry "list hidden keys"
+NidhoggClient.exe registry "list hidden values"
+
+# Clear registry items
+NidhoggClient.exe registry "clear all"
+NidhoggClient.exe registry "clear protected keys"
+NidhoggClient.exe registry "clear protected values"
+NidhoggClient.exe registry "clear hidden keys"
+NidhoggClient.exe registry "clear hidden values"
 ```
 
 ## How It Works

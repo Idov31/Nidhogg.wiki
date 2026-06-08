@@ -14,10 +14,10 @@ enable	[bool]	   -- Whether to enable or disable ETWTI.
 
 ```sh
 # Disable ETWTI
-NidhoggClient.exe etwti disable
+NidhoggClient.exe anti_analysis "disable_etwti"
 
 # Enable ETWTI
-NidhoggClient.exe etwti enable
+NidhoggClient.exe anti_analysis "enable_etwti"
 ```
 
 ## How It Works
@@ -54,15 +54,18 @@ ReplacedFunction [ULONG64]	  -- If not null, the address of the function to be r
 
 ```sh
 # List object callbacks
-NidhoggClient.exe callbacks query ObThreadType
-NidhoggClient.exe callbacks query ObProcessType
+NidhoggClient.exe anti_analysis "list_ob_callbacks ObThreadType"
+NidhoggClient.exe anti_analysis "list_ob_callbacks ObProcessType"
 
 # List process / image load routines
-NidhoggClient.exe callbacks query PsProcessType
-NidhoggClient.exe callbacks query PsImageLoadType
+NidhoggClient.exe anti_analysis "list_ps_routines PsCreateProcessType"
+NidhoggClient.exe anti_analysis "list_ps_routines PsCreateProcessTypeEx"
+NidhoggClient.exe anti_analysis "list_ps_routines PsCreateThreadType"
+NidhoggClient.exe anti_analysis "list_ps_routines PsCreateThreadTypeNonSystemThread"
+NidhoggClient.exe anti_analysis "list_ps_routines PsImageLoadType"
 
 # List registry callbacks
-NidhoggClient.exe callbacks query CmRegistryType
+NidhoggClient.exe anti_analysis "list_registry_callbacks"
 ```
 
 ## How It Works
@@ -102,11 +105,13 @@ Callback [KernelCallback*] -- Callback to remove.
 
 ```sh
 # Remove callback
-NidhoggClient.exe callbacks remove <ADDR>
+NidhoggClient.exe anti_analysis "remove_callback <ADDR> <CALLBACK TYPE>"
 
 # Restore callback
-NidhoggClient.exe callbacks restore <ADDR>
+NidhoggClient.exe anti_analysis "restore_callback <ADDR> <CALLBACK TYPE>"
 ```
+
+Valid callback type names are `ObProcessType`, `ObThreadType`, `PsCreateProcessTypeEx`, `PsCreateProcessType`, `PsCreateThreadType`, `PsCreateThreadTypeNonSystemThread`, `PsImageLoadType`, and `CmRegistryType`.
 
 ## How It Works
 

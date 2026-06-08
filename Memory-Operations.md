@@ -14,13 +14,13 @@ ModuleInformation [PatchedModule*] -- Pointer to a PatchedModule structure that 
 
 ```sh
 # Patching AMSI
-NidhoggClient.exe patch <PID> amsi
+NidhoggClient.exe memory "patch_amsi <PID>"
 
 # Patching ETW
-NidhoggClient.exe patch <PID> etw
+NidhoggClient.exe memory "patch_etw <PID>"
 
 # Patch arbitrary module
-NidhoggClient.exe patch <PID> <Module Name> <Function> <Patch comma separated>
+NidhoggClient.exe memory "patch <PID> <Module Name> <Function> <Patch comma separated>"
 ```
 
 ## How It Works
@@ -54,7 +54,8 @@ ModuleInformation [HiddenModuleInformation*] -- Pointer to a HiddenModuleInforma
 ## Usage Example
 
 ```sh
-NidhoggClient.exe module hide <PID> <PATH>
+NidhoggClient.exe memory "hide_module <PID> <PATH>"
+NidhoggClient.exe memory "unhide_module <PID> <PATH>"
 ```
 
 ## How It Works
@@ -100,10 +101,13 @@ ShellcodeInfo [ShellcodeInformation*] -- Pointer to a ShellcodeInformation struc
 
 ```sh
 # Inject shellcode with remote thread
-NidhoggClient.exe shinject thread <PID> <PATH>
+NidhoggClient.exe memory "inject_shellcode thread <PID> <PATH>"
 
 # Inject shellcode with APC
-NidhoggClient.exe shinject apc <PID> <PATH>
+NidhoggClient.exe memory "inject_shellcode apc <PID> <PATH>"
+
+# Optional shellcode parameters
+NidhoggClient.exe memory "inject_shellcode thread <PID> <PATH> <parameter1> <parameter2> <parameter3>"
 ```
 
 ## How It Works
@@ -165,10 +169,10 @@ DllInfo [DllInformation*] -- Pointer to a DllInformation structure that contains
 
 ```sh
 # Inject DLL with remote thread
-NidhoggClient.exe dllinject thread <PID> <PATH>
+NidhoggClient.exe memory "inject_dll thread <PID> <PATH>"
 
-$ Inject DLL with APC
-NidhoggClient.exe dllinject apc <PID> <PATH>
+# Inject DLL with APC
+NidhoggClient.exe memory "inject_dll apc <PID> <PATH>"
 ```
 
 ## How It Works
@@ -215,10 +219,10 @@ DriverInformation [HiddenDriverInformation*] -- Pointer to a HiddenDriverInforma
 
 ```sh
 # Hide a driver
-NidhoggClient.exe driver hide <PATH>
+NidhoggClient.exe memory "hide_driver <PATH>"
 
 # Unhide a driver
-NidhoggClient.exe driver unhide <PATH>
+NidhoggClient.exe memory "unhide_driver <PATH>"
 ```
 
 ## How It Works
@@ -252,7 +256,7 @@ AllocationSize [ULONG*] -- Pointer to a ULONG that will hold the size to allocat
 ## Usage Example
 
 ```sh
-NidhoggClient.exe dump_creds
+NidhoggClient.exe memory "dump_creds"
 ```
 
 ## How It Works
@@ -274,3 +278,35 @@ The function then finds the address of the `LogonSessionList` and counts the num
 It allocates memory for the credentials and then iterates over the list of credentials, copying the username, domain, and encrypted hash for each credential.
 
 Finally, the function detaches from the `lsass` process and returns the status of the operation. If the operation was successful, it also sets the count and last index of the `lsass` credentials and the allocation size for the credentials buffer.
+
+***
+
+# Nidhogg Object File (NOF)
+
+Loading and executing kernel-mode COFF object files. This feature was added in Nidhogg v2.0.0.
+
+> [!WARNING]
+> NOF is not compatible with Virtualization Based Security (VBS), because it violates HVCI and kCFG assumptions.
+
+## Function Signature
+
+```cpp
+NTSTATUS NofLoader::Load()
+NTSTATUS NofLoader::Execute() const
+```
+
+## Usage Example
+
+```sh
+# Load a NOF and call an entrypoint
+NidhoggClient.exe memory "load_nof <NOF path> <entrypoint name>"
+
+# Load a NOF with an optional parameter
+NidhoggClient.exe memory "load_nof <NOF path> <entrypoint name> <parameter>"
+```
+
+## How It Works
+
+The client reads the COFF file from disk and sends the file bytes, entrypoint name, and optional parameter to the driver through `IOCTL_EXEC_NOF`.
+
+The driver validates the COFF header, maps sections, handles BSS sections, applies supported x64 relocations, resolves supported external symbols from `ntoskrnl` and `ntdll` syscall entries, locates the requested entrypoint symbol, and calls it with the provided parameter buffer.

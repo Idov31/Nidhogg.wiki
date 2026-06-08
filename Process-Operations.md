@@ -15,10 +15,16 @@ Info		    [POB_PRE_OPERATION_INFORMATION] -- Contains important information such
 
 ```sh
 # Protect process
-NidhoggClient.exe process add <PID>
+NidhoggClient.exe process "add <PID>"
 
 # Unprotect process
-NidhoggClient.exe process remove <PID>
+NidhoggClient.exe process "remove <PID>"
+
+# List protected processes
+NidhoggClient.exe process "list protected"
+
+# Clear protected processes
+NidhoggClient.exe process "clear protected"
 ```
 
 ## How It Works
@@ -56,10 +62,16 @@ pid [ULONG] -- PID to hide.
 
 ```sh
 # Hiding process
-NidhoggClient.exe process hide <PID>
+NidhoggClient.exe process "hide <PID>"
 
 # Unhiding process
-NidhoggClient.exe process unhide <PID>
+NidhoggClient.exe process "unhide <PID>"
+
+# List hidden processes
+NidhoggClient.exe process "list hidden"
+
+# Clear hidden processes
+NidhoggClient.exe process "clear hidden"
 ```
 
 ## How It Works
@@ -95,7 +107,7 @@ pid [ULONG] -- PID to elevate.
 ## Usage Example
 
 ```sh
-NidhoggClient.exe process elevate<PID>
+NidhoggClient.exe process "elevate <PID>"
 ```
 
 ## How It Works
@@ -125,7 +137,7 @@ ProcessSignature [ProcessSignature*] -- Contains the process PID, signer type an
 ## Usage Example
 
 ```sh
-NidhoggClient.exe process signature <PID> <SIGNER TYPE> <SIGNATURE SIGNER>
+NidhoggClient.exe process "set_protection <PID> <SIGNER TYPE> <SIGNATURE SIGNER>"
 ```
 
 ## How It Works
@@ -159,10 +171,13 @@ Info		    [POB_PRE_OPERATION_INFORMATION] -- Contains important information such
 
 ```sh
 # Protect thread
-NidhoggClient.exe thread add <TID>
+NidhoggClient.exe thread "add <TID>"
 
 # Unprotect thread
-NidhoggClient.exe thread remove <TID>
+NidhoggClient.exe thread "remove <TID>"
+
+# List protected threads
+NidhoggClient.exe thread "list protected"
 ```
 
 ## How It Works
@@ -200,10 +215,13 @@ tid [ULONG] -- TID to hide.
 
 ```sh
 # Hide thread
-NidhoggClient.exe thread hide <TID>
+NidhoggClient.exe thread "hide <TID>"
 
 # Unhide thread
-NidhoggClient.exe thread unhide <TID>
+NidhoggClient.exe thread "unhide <TID>"
+
+# List hidden threads
+NidhoggClient.exe thread "list hidden"
 ```
 
 ## How It Works
